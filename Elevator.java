@@ -185,11 +185,12 @@ public class Elevator {
         selectNextDestination();
     }
 
-   public boolean isIdle() {
-    return state == ElevatorState.IDLE
-            && activeDestination == null
-            && destinationFloors.isEmpty();
-}
+    public boolean isIdle() {
+        return state == ElevatorState.IDLE
+                && activeDestination == null
+                && destinationFloors.isEmpty();
+    }
+
     public int getElevatorId() {
         return elevatorId;
     }
@@ -211,7 +212,6 @@ public class Elevator {
     }
 
     public List<Integer> getDestinationFloors() {
-
-        return destinationFloors;
+        return Collections.unmodifiableList(destinationFloors);
     }
 }
