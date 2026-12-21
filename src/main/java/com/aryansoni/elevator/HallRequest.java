@@ -1,3 +1,5 @@
+package com.aryansoni.elevator;
+
 public class HallRequest {
 
     private final int floor;

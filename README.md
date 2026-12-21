@@ -1,38 +1,43 @@
 # Elevator Logic
 
-A Java console project for simulating elevator movement in a configurable building. The current code models individual elevator requests and basic building setup. Central dispatch and passenger interaction are still to be implemented.
+A Java console project for simulating elevator movement in a configurable building. It currently models individual elevators, building setup, and external hall requests. Dispatch and passenger interaction are planned next.
 
-## Current classes
+## Project structure
+
+- `src/main/java/com/aryansoni/elevator/` — application classes
+- `src/test/java/com/aryansoni/elevator/` — automated tests (to be added)
+- `docs/` — project objective and elevator logic reference documents
+
+## Classes
 
 - **`Elevator`** stores an elevator's ID, floor, direction, state, and pending destinations. It moves one floor per `move()` call, opens its doors at a destination, and resumes after `closeDoor()`. Its simple SCAN-style scheduling continues in the current direction while stops remain, then reverses when needed. Invalid destinations are rejected; duplicate and current-floor requests are ignored.
 - **`Building`** validates the floor and elevator counts, creates the requested number of elevators, and starts them at floor 1.
-- **`HallRequest`** represents an external request from a floor in the `UP` or `DOWN` direction. It rejects invalid directions and floor numbers below 1. Maximum-floor validation still needs to happen when requests are connected to a building.
-- **`Direction`** defines `UP`, `DOWN`, and `IDLE`.
-- **`ElevatorState`** defines `IDLE`, `MOVING`, and `DOOR_OPEN`.
-- **`Main`** demonstrates one elevator starting on floor 1 and serving floors 3 and 5. It prints the floor, direction, and state after each movement and closes the doors at each stop.
-- **`Status`** is currently an empty placeholder.
+- **`HallRequest`** represents an external request from a floor in the `UP` or `DOWN` direction. Maximum-floor validation will be handled when requests are connected to a building.
+- **`ElevatorController`** is an empty placeholder for future hall-request assignment logic.
+- **`Direction`** and **`ElevatorState`** define movement directions and elevator states.
+- **`Main`** demonstrates one elevator starting on floor 1 and serving floors 3 and 5.
+- **`Status`** is an empty placeholder.
 
 ## Run the demo
 
-Install a Java Development Kit, then run these commands from the project directory:
+With JDK 17 or later and Maven installed, run from the project directory:
 
 ```sh
-javac *.java
-java Main
+mvn compile
+mvn exec:java -Dexec.mainClass=com.aryansoni.elevator.Main
 ```
 
-## Implemented so far
+## Implemented
 
 - Configurable building floor and elevator counts, with elevators starting on floor 1.
-- Elevator destination validation, duplicate filtering, floor-by-floor movement, direction changes, and door open/close behavior.
-- A `HallRequest` model for external UP and DOWN requests.
-- Manual checks for idle behavior, ignored and duplicate requests, invalid floors, movement direction, stop order, and reversing direction.
+- Elevator destination validation, duplicate filtering, floor-by-floor movement, direction changes, and door behavior.
+- A model for external UP and DOWN hall requests.
+- Manual checks for idle behavior, invalid and duplicate requests, direction, stop order, and reversal.
 
-## Remaining work
+## Remaining
 
-- Add an `ElevatorController` that assigns each hall request to one suitable elevator using its position, direction, and pending work.
-- Connect hall requests to elevators while keeping them distinct from destination requests made inside an elevator.
-- Handle requests when both elevators are busy and prevent a hall request from being assigned twice.
-- Expand `Main` into a two-elevator simulation that accepts passenger input and displays elevator positions, directions, and pending requests.
-- Add a persistent automated test suite. The edge-case checks completed so far were manual and are not part of the project source.
-- Decide whether to implement or remove the empty `Status` class.
+- Implement controller dispatch using elevator position, direction, and pending work.
+- Connect hall requests to elevators, handle busy elevators, and prevent duplicate assignment.
+- Expand the console simulation to accept passenger input and show both elevators and pending requests.
+- Add a persistent automated test suite.
+- Implement or remove the empty `Status` placeholder.

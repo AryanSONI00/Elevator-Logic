@@ -1,3 +1,5 @@
+package com.aryansoni.elevator;
+
 import java.util.*;
 
 public class Elevator {
