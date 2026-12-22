@@ -4,9 +4,12 @@ A Java console project for simulating elevator movement in a configurable buildi
 
 ## Project structure
 
-- `src/main/java/com/aryansoni/elevator/` — application classes
-- `src/test/java/com/aryansoni/elevator/` — automated tests (to be added)
+- `src/main/java/com/aryansoni/elevator/app/` — console entry point
+- `src/main/java/com/aryansoni/elevator/building/` — building configuration
+- `src/main/java/com/aryansoni/elevator/controller/` — dispatch logic; controller is currently an empty placeholder
+- `src/main/java/com/aryansoni/elevator/model/` — elevator, request, direction, and state classes
 - `docs/` — project objective and elevator logic reference documents
+- `run.ps1` — compiles the Java sources and launches the demo
 
 ## Classes
 
@@ -20,11 +23,10 @@ A Java console project for simulating elevator movement in a configurable buildi
 
 ## Run the demo
 
-With JDK 17 or later and Maven installed, run from the project directory:
+With JDK 17 or later installed, run this in PowerShell from the project directory:
 
-```sh
-mvn compile
-mvn exec:java -Dexec.mainClass=com.aryansoni.elevator.Main
+```powershell
+.\run.ps1
 ```
 
 ## Implemented
@@ -39,5 +41,5 @@ mvn exec:java -Dexec.mainClass=com.aryansoni.elevator.Main
 - Implement controller dispatch using elevator position, direction, and pending work.
 - Connect hall requests to elevators, handle busy elevators, and prevent duplicate assignment.
 - Expand the console simulation to accept passenger input and show both elevators and pending requests.
-- Add a persistent automated test suite.
+- Add a persistent automated test suite under `src/test/java/`.
 - Implement or remove the empty `Status` placeholder.
