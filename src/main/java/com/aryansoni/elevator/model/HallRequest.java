@@ -1,4 +1,4 @@
-package com.aryansoni.elevator;
+package com.aryansoni.elevator.model;
 
 public class HallRequest {
 
@@ -28,3 +28,4 @@ public class HallRequest {
         return direction;
     }
 }
+

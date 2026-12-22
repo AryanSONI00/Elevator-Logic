@@ -1,4 +1,4 @@
-package com.aryansoni.elevator;
+package com.aryansoni.elevator.model;
 
 import java.util.*;
 
@@ -217,3 +217,4 @@ public class Elevator {
         return Collections.unmodifiableList(destinationFloors);
     }
 }
+

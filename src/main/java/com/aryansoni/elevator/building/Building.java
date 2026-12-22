@@ -1,4 +1,6 @@
-package com.aryansoni.elevator;
+package com.aryansoni.elevator.building;
+
+import com.aryansoni.elevator.model.Elevator;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,3 +44,5 @@ public class Building {
         return elevators.get(index);
     }
 }
+
+

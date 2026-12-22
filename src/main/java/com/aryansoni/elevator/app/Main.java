@@ -1,4 +1,6 @@
-package com.aryansoni.elevator;
+package com.aryansoni.elevator.app;
+
+import com.aryansoni.elevator.model.*;
 
 public class Main {
 
@@ -25,3 +27,4 @@ public class Main {
         }
     }
 }
+
