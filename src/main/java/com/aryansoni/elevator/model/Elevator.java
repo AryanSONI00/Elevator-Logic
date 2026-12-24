@@ -10,6 +10,7 @@ public class Elevator {
     private ElevatorState state;
     private final int maxFloor;
     private Integer activeDestination;
+    private Direction activePickupDirection;
 
     private final List<Integer> carDestinations;
     private final List<HallRequest> hallPickups;
@@ -139,6 +140,18 @@ public class Elevator {
         return nearest;
     }
 
+    private void setActiveDestination(int floor, Direction travelDirection) {
+        activeDestination = floor;
+        activePickupDirection = null;
+        for (HallRequest request : hallPickups) {
+            if (request.getFloor() == floor
+                    && (travelDirection == null || request.getDirection() == travelDirection)) {
+                activePickupDirection = request.getDirection();
+                break;
+            }
+        }
+    }
+
     private void selectNextDestination() {
         if (activeDestination != null) {
             return;
@@ -150,28 +163,30 @@ public class Elevator {
         if (direction == Direction.IDLE) {
             Integer nearest = findNearestDestination();
             if (nearest != null) {
-                activeDestination = nearest;
                 direction = nearest > currentFloor ? Direction.UP : Direction.DOWN;
+                setActiveDestination(nearest, null);
             }
             return;
         }
         if (direction == Direction.UP) {
             Integer nextUp = findNextUp();
             if (nextUp != null) {
-                activeDestination = nextUp;
+                setActiveDestination(nextUp, Direction.UP);
             } else {
                 direction = Direction.DOWN;
-                activeDestination = findNextDown();
+                Integer nextDown = findNextDown();
+                if (nextDown != null) setActiveDestination(nextDown, Direction.DOWN);
             }
             return;
         }
         if (direction == Direction.DOWN) {
             Integer nextDown = findNextDown();
             if (nextDown != null) {
-                activeDestination = nextDown;
+                setActiveDestination(nextDown, Direction.DOWN);
             } else {
                 direction = Direction.UP;
-                activeDestination = findNextUp();
+                Integer nextUp = findNextUp();
+                if (nextUp != null) setActiveDestination(nextUp, Direction.UP);
             }
             return;
         }
@@ -206,10 +221,12 @@ public class Elevator {
         if (currentFloor == activeDestination) {
 
             carDestinations.remove(activeDestination);
-            Direction servedDirection = direction;
+            Direction servedDirection = activePickupDirection;
             hallPickups.removeIf(request -> request.getFloor() == activeDestination
                     && request.getDirection() == servedDirection);
+            if (servedDirection != null) direction = servedDirection;
             activeDestination = null;
+            activePickupDirection = null;
             state = ElevatorState.IDLE;
             openDoor();
         }
@@ -225,10 +242,9 @@ public class Elevator {
             }
         }
         if (pickup != null) {
-            if (direction == Direction.IDLE) {
-                direction = pickup.getDirection();
-            }
+            direction = pickup.getDirection();
             hallPickups.remove(pickup);
+            activePickupDirection = null;
             state = ElevatorState.IDLE;
             openDoor();
         }
