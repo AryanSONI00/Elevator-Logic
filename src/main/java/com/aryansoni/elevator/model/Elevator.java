@@ -65,31 +65,41 @@ public class Elevator {
         hallPickups.add(request);
     }
 
-    private List<Integer> getPendingStopFloors() {
+    private List<Integer> getPendingStopFloors(Direction travelDirection) {
+
         Set<Integer> floors = new HashSet<>(carDestinations);
+
         for (HallRequest request : hallPickups) {
-            floors.add(request.getFloor());
+            if (travelDirection == null || request.getDirection() == travelDirection) {
+                floors.add(request.getFloor());
+            }
         }
+
         return new ArrayList<>(floors);
     }
 
     private Integer findNextUp() {
+
         List<Integer> above = new ArrayList<>();
-        for (int floor : getPendingStopFloors()) {
+
+        for (int floor : getPendingStopFloors(Direction.UP)) {
             if (floor > currentFloor) {
                 above.add(floor);
             }
         }
+
         if (above.isEmpty()) {
             return null;
         }
+
         return Collections.min(above);
     }
 
     private Integer findNextDown() {
+
         List<Integer> below = new ArrayList<>();
 
-        for (int floor : getPendingStopFloors()) {
+        for (int floor : getPendingStopFloors(Direction.DOWN)) {
             if (floor < currentFloor) {
                 below.add(floor);
             }
@@ -104,15 +114,20 @@ public class Elevator {
 
     private Integer findNearestDestination() {
 
-        List<Integer> stops = getPendingStopFloors();
-        if (stops.isEmpty()) {
+        Set<Integer> floors = new HashSet<>(carDestinations);
+
+        for (HallRequest request : hallPickups) {
+            floors.add(request.getFloor());
+        }
+
+        if (floors.isEmpty()) {
             return null;
         }
 
         Integer nearest = null;
         int minDistance = Integer.MAX_VALUE;
 
-        for (int floor : stops) {
+        for (int floor : floors) {
 
             int distance = Math.abs(floor - currentFloor);
 
@@ -131,7 +146,7 @@ public class Elevator {
         if (activeDestination != null) {
             return;
         }
-        if (getPendingStopFloors().isEmpty()) {
+        if (getPendingStopFloors(null).isEmpty()) {
             direction = Direction.IDLE;
             return;
         }
@@ -186,10 +201,10 @@ public class Elevator {
         if (currentFloor == activeDestination) {
 
             carDestinations.remove(activeDestination);
-            hallPickups.removeIf(request -> request.getFloor() == activeDestination);
-
+            Direction servedDirection = direction;
+            hallPickups.removeIf(request -> request.getFloor() == activeDestination
+                    && request.getDirection() == servedDirection);
             activeDestination = null;
-
             state = ElevatorState.IDLE;
             openDoor();
         }
@@ -210,7 +225,7 @@ public class Elevator {
 
         state = ElevatorState.IDLE;
 
-        if (getPendingStopFloors().isEmpty()) {
+        if (getPendingStopFloors(null).isEmpty()) {
             direction = Direction.IDLE;
             return;
         }
@@ -257,4 +272,3 @@ public class Elevator {
         return Collections.unmodifiableList(hallPickups);
     }
 }
-
