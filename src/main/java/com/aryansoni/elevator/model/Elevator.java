@@ -53,9 +53,6 @@ public class Elevator {
         if (request.getFloor() > maxFloor) {
             throw new IllegalArgumentException("Invalid floor");
         }
-        if (request.getFloor() == currentFloor) {
-            return;
-        }
         for (HallRequest existing : hallPickups) {
             if (existing.getFloor() == request.getFloor()
                     && existing.getDirection() == request.getDirection()) {
@@ -184,8 +181,16 @@ public class Elevator {
         if (state == ElevatorState.DOOR_OPEN) {
             return;
         }
+        serveCurrentFloorPickup();
+        if (state == ElevatorState.DOOR_OPEN) {
+            return;
+        }
         if (activeDestination == null) {
             selectNextDestination();
+        }
+        serveCurrentFloorPickup();
+        if (state == ElevatorState.DOOR_OPEN) {
+            return;
         }
         if (activeDestination == null) {
             state = ElevatorState.IDLE;
@@ -205,6 +210,25 @@ public class Elevator {
             hallPickups.removeIf(request -> request.getFloor() == activeDestination
                     && request.getDirection() == servedDirection);
             activeDestination = null;
+            state = ElevatorState.IDLE;
+            openDoor();
+        }
+    }
+
+    private void serveCurrentFloorPickup() {
+        HallRequest pickup = null;
+        for (HallRequest request : hallPickups) {
+            if (request.getFloor() == currentFloor
+                    && (direction == Direction.IDLE || request.getDirection() == direction)) {
+                pickup = request;
+                break;
+            }
+        }
+        if (pickup != null) {
+            if (direction == Direction.IDLE) {
+                direction = pickup.getDirection();
+            }
+            hallPickups.remove(pickup);
             state = ElevatorState.IDLE;
             openDoor();
         }
