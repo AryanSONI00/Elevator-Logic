@@ -143,11 +143,22 @@ public class Elevator {
     private void setActiveDestination(int floor, Direction travelDirection) {
         activeDestination = floor;
         activePickupDirection = null;
-        for (HallRequest request : hallPickups) {
-            if (request.getFloor() == floor
-                    && (travelDirection == null || request.getDirection() == travelDirection)) {
-                activePickupDirection = request.getDirection();
-                break;
+        if (travelDirection != null) {
+            for (HallRequest request : hallPickups) {
+                if (request.getFloor() == floor && request.getDirection() == travelDirection) {
+                    activePickupDirection = request.getDirection();
+                    return;
+                }
+            }
+            return;
+        }
+        // Deterministic choice when both request directions share the nearest floor.
+        for (Direction candidate : List.of(Direction.UP, Direction.DOWN)) {
+            for (HallRequest request : hallPickups) {
+                if (request.getFloor() == floor && request.getDirection() == candidate) {
+                    activePickupDirection = candidate;
+                    return;
+                }
             }
         }
     }
@@ -233,6 +244,9 @@ public class Elevator {
     }
 
     private void serveCurrentFloorPickup() {
+        if (activeDestination != null || state != ElevatorState.IDLE) {
+            return;
+        }
         HallRequest pickup = null;
         for (HallRequest request : hallPickups) {
             if (request.getFloor() == currentFloor
@@ -298,6 +312,14 @@ public class Elevator {
 
     public int getMaxFloor() {
         return maxFloor;
+    }
+
+    public Integer getActiveDestination() {
+        return activeDestination;
+    }
+
+    public Direction getActivePickupDirection() {
+        return activePickupDirection;
     }
 
     public List<Integer> getDestinationFloors() {
