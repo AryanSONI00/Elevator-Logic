@@ -11,7 +11,8 @@ public class Elevator {
     private final int maxFloor;
     private Integer activeDestination;
 
-    private final List<Integer> destinationFloors;
+    private final List<Integer> carDestinations;
+    private final List<HallRequest> hallPickups;
 
     public Elevator(int elevatorId, int currentFloor, int maxFloor) {
         if (elevatorId <= 0) {
@@ -28,7 +29,8 @@ public class Elevator {
         this.maxFloor = maxFloor;
         this.direction = Direction.IDLE;
         this.state = ElevatorState.IDLE;
-        this.destinationFloors = new ArrayList<>();
+        this.carDestinations = new ArrayList<>();
+        this.hallPickups = new ArrayList<>();
     }
 
     public void addDestination(int floor) {
@@ -38,15 +40,42 @@ public class Elevator {
         if (floor == currentFloor) {
             return;
         }
-        if (destinationFloors.contains(floor)) {
+        if (carDestinations.contains(floor)) {
             return;
         }
-        destinationFloors.add(floor);
+        carDestinations.add(floor);
+    }
+
+    public void addHallPickup(HallRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Request cannot be null");
+        }
+        if (request.getFloor() > maxFloor) {
+            throw new IllegalArgumentException("Invalid floor");
+        }
+        if (request.getFloor() == currentFloor) {
+            return;
+        }
+        for (HallRequest existing : hallPickups) {
+            if (existing.getFloor() == request.getFloor()
+                    && existing.getDirection() == request.getDirection()) {
+                return;
+            }
+        }
+        hallPickups.add(request);
+    }
+
+    private List<Integer> getPendingStopFloors() {
+        Set<Integer> floors = new HashSet<>(carDestinations);
+        for (HallRequest request : hallPickups) {
+            floors.add(request.getFloor());
+        }
+        return new ArrayList<>(floors);
     }
 
     private Integer findNextUp() {
         List<Integer> above = new ArrayList<>();
-        for (int floor : destinationFloors) {
+        for (int floor : getPendingStopFloors()) {
             if (floor > currentFloor) {
                 above.add(floor);
             }
@@ -60,7 +89,7 @@ public class Elevator {
     private Integer findNextDown() {
         List<Integer> below = new ArrayList<>();
 
-        for (int floor : destinationFloors) {
+        for (int floor : getPendingStopFloors()) {
             if (floor < currentFloor) {
                 below.add(floor);
             }
@@ -75,14 +104,15 @@ public class Elevator {
 
     private Integer findNearestDestination() {
 
-        if (destinationFloors.isEmpty()) {
+        List<Integer> stops = getPendingStopFloors();
+        if (stops.isEmpty()) {
             return null;
         }
 
         Integer nearest = null;
         int minDistance = Integer.MAX_VALUE;
 
-        for (int floor : destinationFloors) {
+        for (int floor : stops) {
 
             int distance = Math.abs(floor - currentFloor);
 
@@ -101,7 +131,7 @@ public class Elevator {
         if (activeDestination != null) {
             return;
         }
-        if (destinationFloors.isEmpty()) {
+        if (getPendingStopFloors().isEmpty()) {
             direction = Direction.IDLE;
             return;
         }
@@ -155,7 +185,8 @@ public class Elevator {
         }
         if (currentFloor == activeDestination) {
 
-            destinationFloors.remove(activeDestination);
+            carDestinations.remove(activeDestination);
+            hallPickups.removeIf(request -> request.getFloor() == activeDestination);
 
             activeDestination = null;
 
@@ -179,7 +210,7 @@ public class Elevator {
 
         state = ElevatorState.IDLE;
 
-        if (destinationFloors.isEmpty()) {
+        if (getPendingStopFloors().isEmpty()) {
             direction = Direction.IDLE;
             return;
         }
@@ -190,7 +221,8 @@ public class Elevator {
     public boolean isIdle() {
         return state == ElevatorState.IDLE
                 && activeDestination == null
-                && destinationFloors.isEmpty();
+                && carDestinations.isEmpty()
+                && hallPickups.isEmpty();
     }
 
     public int getElevatorId() {
@@ -214,7 +246,15 @@ public class Elevator {
     }
 
     public List<Integer> getDestinationFloors() {
-        return Collections.unmodifiableList(destinationFloors);
+        return getCarDestinations();
+    }
+
+    public List<Integer> getCarDestinations() {
+        return Collections.unmodifiableList(carDestinations);
+    }
+
+    public List<HallRequest> getHallPickups() {
+        return Collections.unmodifiableList(hallPickups);
     }
 }
 
