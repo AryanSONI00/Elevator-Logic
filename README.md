@@ -65,4 +65,4 @@ Install JDK 17 or later. In PowerShell, run the demo or automated checks from th
 - `Building` creates a configured set of elevators.
 - `HallRequest` represents a waiting passenger's floor and requested direction.
 
-The controller and allocation logic are implemented. The console demo is still a basic single-elevator example; interactive multi-elevator passenger input is future work.
+The controller and allocation logic are implemented. The console demo runs a fixed two-elevator scenario and prints live status; interactive passenger input is future work.

@@ -15,7 +15,7 @@ Simulate several independent elevators in a building with floors numbered from 1
 
 ## Still to build
 
-- A full interactive console simulation with passenger input and live status for multiple elevators.
+- Interactive passenger input. `Main` currently runs a fixed two-elevator scenario and prints live status.
 - More persistent tests for route-simulation parity, floor boundaries, and unusual request combinations.
 
 The original project objective and basic logic documents remain in this folder as source references. This status note describes the current codebase.
