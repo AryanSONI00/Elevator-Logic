@@ -65,11 +65,22 @@ public final class SimulationState {
     }
 
     public void addCarDestination(int floor) {
-        carDestinations.add(floor);
+        if (floor < 1) {
+            throw new IllegalArgumentException("Destination floor must be at least 1");
+        }
+        if (!carDestinations.contains(floor)) {
+            carDestinations.add(floor);
+        }
     }
 
     public void addHallPickup(HallRequest request) {
-        hallPickups.add(Objects.requireNonNull(request, "request cannot be null"));
+        Objects.requireNonNull(request, "request cannot be null");
+        boolean alreadyPresent = hallPickups.stream().anyMatch(existing ->
+                existing.getFloor() == request.getFloor()
+                        && existing.getDirection() == request.getDirection());
+        if (!alreadyPresent) {
+            hallPickups.add(request);
+        }
     }
 
     public Integer getActiveDestination() {
@@ -77,6 +88,9 @@ public final class SimulationState {
     }
 
     public void setActiveDestination(Integer activeDestination) {
+        if (activeDestination != null && activeDestination < 1) {
+            throw new IllegalArgumentException("Active destination must be at least floor 1");
+        }
         this.activeDestination = activeDestination;
     }
 
