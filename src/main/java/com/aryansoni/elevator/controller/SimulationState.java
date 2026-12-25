@@ -86,7 +86,7 @@ public final class SimulationState {
 
     public void addCarDestination(int floor) {
         validateFloor(floor, "Destination floor");
-        if (!carDestinations.contains(floor)) {
+        if (floor != currentFloor && !carDestinations.contains(floor)) {
             carDestinations.add(floor);
         }
     }

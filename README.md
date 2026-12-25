@@ -16,7 +16,7 @@ A Java console project for simulating elevator movement in a configurable buildi
 - **`Elevator`** stores car destinations separately from hall pickups. It moves one floor per `move()` call and uses LOOK-style scheduling: it serves eligible stops ahead, then reverses when none remain. Hall pickup direction is tracked separately from the physical direction used to approach the floor. A current-floor pickup is served when the elevator is idle; a new pickup does not interrupt an active destination. Read-only accessors expose pending requests and the active destination and pickup direction.
 - **`Building`** validates the floor and elevator counts, creates the requested number of elevators, and starts them at floor 1.
 - **`HallRequest`** represents an external request from a floor in the `UP` or `DOWN` direction. Maximum-floor validation will be handled when requests are connected to a building.
-- **`ElevatorController`** is an empty placeholder for future hall-request assignment logic.
+- **`ElevatorController`** simulates elevator routes to calculate movement cost, then assigns a hall request to the elevator with the lowest additional cost. It breaks equal-cost ties by elevator ID.
 - **`ElevatorSnapshot`** captures an elevator's current floor, travel direction, state, active stop, and pending requests. It returns read-only copies so controller code can inspect elevator state without changing the elevator.
 - **`SimulationState`** is a mutable copy of an `ElevatorSnapshot` for hypothetical route calculations. It owns separate request lists, so simulated stop removals do not change the snapshot or real elevator.
 - **`Direction`** and **`ElevatorState`** define movement directions and elevator states.
@@ -35,7 +35,7 @@ A Java console project for simulating elevator movement in a configurable buildi
 
 ## Controller allocation rule
 
-Controller work is now underway. For each new hall request, the controller will estimate how many floor movements each elevator needs to finish its existing requests, then estimate the movements after adding the new request:
+For each new hall request, the controller estimates how many floor movements each elevator needs to finish its existing requests, then estimates the movements after adding the new request:
 
 ```text
 ΔC = C_after - C_before
@@ -57,11 +57,11 @@ With JDK 17 or later installed, run this in PowerShell from the project director
 - Car destinations and hall pickups are stored separately, with validation and duplicate filtering.
 - Floor-by-floor movement, door behavior, same-floor pickup handling, direction-aware hall pickups, and LOOK-style reversal.
 - Seven focused route checks passed: approach and pickup direction, deterministic same-floor UP/DOWN handling, combined car and hall stops, skipping an opposite-direction pickup during an active route, reversal to a DOWN pickup, and not interrupting an active destination.
+- Six allocation checks passed: choosing the closer idle elevator, choosing the lower additional cost, lower-ID tie-breaking, avoiding duplicate assignments, rejecting out-of-range requests, and leaving other elevators unchanged.
 
 ## Remaining
 
-- Implement the controller's agreed additional-movement allocation rule and lower-ID tie-breaker.
-- Connect hall requests to elevators, handle busy elevators, and prevent duplicate assignment.
+- Add persistent automated tests for route simulation and controller allocation; the checks run so far were temporary harnesses.
 - Expand the console simulation to accept passenger input and show both elevators and pending requests.
 - Move the focused route checks into a persistent automated test suite under `src/test/java/`.
 - Implement or remove the empty `Status` placeholder.
