@@ -21,6 +21,16 @@ A Java console project for simulating elevator movement in a configurable buildi
 - **`Main`** demonstrates one elevator starting on floor 1 and serving floors 3 and 5.
 - **`Status`** is an empty placeholder.
 
+## Project terms
+
+- **Hall request:** A request made by someone waiting on a floor. It includes the floor and the direction they want to travel, such as “floor 3, UP.” The controller will eventually assign these requests to elevators.
+- **Car destination:** A floor selected by a passenger who is already inside an elevator. It belongs to that elevator directly.
+- **Pickup direction:** The direction requested by a waiting passenger. The elevator may travel the other way first to reach that floor, then adopt the pickup direction after opening its doors.
+- **Travel direction:** The direction the elevator is physically moving right now: `UP`, `DOWN`, or `IDLE` when it is not travelling.
+- **Active destination:** The next floor the elevator is currently travelling toward. Other requested floors remain pending until served.
+- **Elevator state:** What the elevator is doing: `IDLE`, `MOVING`, or `DOOR_OPEN`.
+- **LOOK-style routing:** The elevator serves eligible stops ahead in its current direction. When none remain ahead, it reverses to serve stops in the other direction.
+
 ## Run the demo
 
 With JDK 17 or later installed, run this in PowerShell from the project directory:
