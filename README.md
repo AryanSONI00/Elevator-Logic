@@ -17,6 +17,7 @@ A Java console project for simulating elevator movement in a configurable buildi
 - **`Building`** validates the floor and elevator counts, creates the requested number of elevators, and starts them at floor 1.
 - **`HallRequest`** represents an external request from a floor in the `UP` or `DOWN` direction. Maximum-floor validation will be handled when requests are connected to a building.
 - **`ElevatorController`** is an empty placeholder for future hall-request assignment logic.
+- **`ElevatorSnapshot`** captures an elevator's current floor, travel direction, state, active stop, and pending requests. It returns read-only copies so controller code can inspect elevator state without changing the elevator.
 - **`Direction`** and **`ElevatorState`** define movement directions and elevator states.
 - **`Main`** demonstrates one elevator starting on floor 1 and serving floors 3 and 5.
 - **`Status`** is an empty placeholder.
