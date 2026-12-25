@@ -28,6 +28,83 @@ public class ElevatorController {
         this.elevators = Collections.unmodifiableList(validElevators);
     }
 
+    /** Returns the floor movements required to finish this elevator's current route. */
+    public int calculateRouteCost(Elevator elevator) {
+        if (elevator == null || !elevators.contains(elevator)) {
+            throw new IllegalArgumentException("Elevator must belong to this controller");
+        }
+        ElevatorSnapshot snapshot = new ElevatorSnapshot(elevator);
+        SimulationState simulation = new SimulationState(snapshot, elevator.getMaxFloor());
+        return calculateRouteCost(simulation);
+    }
+
+    private int calculateRouteCost(SimulationState simulation) {
+        int movements = 0;
+        java.util.Set<String> seenStates = new java.util.HashSet<>();
+
+        while (hasPendingWork(simulation)) {
+            String signature = routeSignature(simulation);
+            if (!seenStates.add(signature)) {
+                throw new IllegalStateException("Route simulation entered a cycle");
+            }
+
+            if (simulation.getState() == ElevatorState.DOOR_OPEN) {
+                closeSimulatedDoor(simulation);
+                continue;
+            }
+
+            int previousFloor = simulation.getCurrentFloor();
+            simulateMove(simulation);
+            movements += Math.abs(simulation.getCurrentFloor() - previousFloor);
+        }
+        return movements;
+    }
+
+    /** Assigns the request to the elevator with the smallest additional route cost. */
+    public Elevator allocateHallRequest(HallRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Hall request cannot be null");
+        }
+
+        Elevator bestElevator = null;
+        int smallestAdditionalCost = Integer.MAX_VALUE;
+        for (Elevator elevator : elevators) {
+            if (request.getFloor() > elevator.getMaxFloor()) {
+                throw new IllegalArgumentException("Hall request floor exceeds building floors");
+            }
+
+            int beforeCost = calculateRouteCost(elevator);
+            SimulationState afterSimulation = new SimulationState(
+                    new ElevatorSnapshot(elevator), elevator.getMaxFloor());
+            afterSimulation.addHallPickup(request);
+            int additionalCost = calculateRouteCost(afterSimulation) - beforeCost;
+
+            if (bestElevator == null
+                    || additionalCost < smallestAdditionalCost
+                    || (additionalCost == smallestAdditionalCost
+                    && elevator.getElevatorId() < bestElevator.getElevatorId())) {
+                bestElevator = elevator;
+                smallestAdditionalCost = additionalCost;
+            }
+        }
+
+        bestElevator.addHallPickup(request);
+        return bestElevator;
+    }
+
+    private boolean hasPendingWork(SimulationState simulation) {
+        return simulation.getActiveDestination() != null
+                || !simulation.getCarDestinations().isEmpty()
+                || !simulation.getHallPickups().isEmpty();
+    }
+
+    private String routeSignature(SimulationState simulation) {
+        return simulation.getCurrentFloor() + "|" + simulation.getDirection() + "|"
+                + simulation.getState() + "|" + simulation.getActiveDestination() + "|"
+                + simulation.getActivePickupDirection() + "|"
+                + simulation.getCarDestinations() + "|" + simulation.getHallPickups();
+    }
+
     private List<Integer> getPendingStopFloors(
             SimulationState simulation, Direction travelDirection) {
         List<Integer> floors = new ArrayList<>(simulation.getCarDestinations());
