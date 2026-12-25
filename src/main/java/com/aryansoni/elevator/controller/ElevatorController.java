@@ -2,6 +2,7 @@ package com.aryansoni.elevator.controller;
 
 import com.aryansoni.elevator.model.Direction;
 import com.aryansoni.elevator.model.Elevator;
+import com.aryansoni.elevator.model.ElevatorState;
 import com.aryansoni.elevator.model.HallRequest;
 
 import java.util.ArrayList;
@@ -191,5 +192,101 @@ public class ElevatorController {
 
         simulation.setActiveDestination(null);
         simulation.setActivePickupDirection(null);
+        simulation.setState(ElevatorState.DOOR_OPEN);
+    }
+
+    /** Advances a hypothetical elevator by one movement step, matching Elevator.move(). */
+    public void simulateMove(SimulationState simulation) {
+        if (simulation == null) {
+            throw new IllegalArgumentException("Simulation state cannot be null");
+        }
+        if (simulation.getState() == ElevatorState.DOOR_OPEN) {
+            return;
+        }
+
+        serveCurrentFloorPickup(simulation);
+        if (simulation.getState() == ElevatorState.DOOR_OPEN) {
+            return;
+        }
+
+        if (simulation.getActiveDestination() == null) {
+            selectNextDestination(simulation);
+        }
+
+        serveCurrentFloorPickup(simulation);
+        if (simulation.getState() == ElevatorState.DOOR_OPEN) {
+            return;
+        }
+
+        Integer destination = simulation.getActiveDestination();
+        if (destination == null) {
+            simulation.setState(ElevatorState.IDLE);
+            simulation.setDirection(Direction.IDLE);
+            return;
+        }
+
+        simulation.setState(ElevatorState.MOVING);
+        if (simulation.getDirection() == Direction.UP) {
+            simulation.setCurrentFloor(simulation.getCurrentFloor() + 1);
+        } else if (simulation.getDirection() == Direction.DOWN) {
+            simulation.setCurrentFloor(simulation.getCurrentFloor() - 1);
+        }
+
+        if (simulation.getCurrentFloor() == destination) {
+            processArrival(simulation);
+        }
+    }
+
+    /** Closes simulated doors without advancing the elevator a floor. */
+    public void closeSimulatedDoor(SimulationState simulation) {
+        if (simulation == null) {
+            throw new IllegalArgumentException("Simulation state cannot be null");
+        }
+        if (simulation.getState() != ElevatorState.DOOR_OPEN) {
+            return;
+        }
+
+        simulation.setState(ElevatorState.IDLE);
+        if (getPendingStopFloors(simulation, null).isEmpty()) {
+            simulation.setDirection(Direction.IDLE);
+            return;
+        }
+        selectNextDestination(simulation);
+    }
+
+    private void serveCurrentFloorPickup(SimulationState simulation) {
+        if (simulation.getActiveDestination() != null
+                || simulation.getState() != ElevatorState.IDLE) {
+            return;
+        }
+
+        HallRequest selected = null;
+        Direction direction = simulation.getDirection();
+        if (direction == Direction.IDLE) {
+            for (Direction candidate : List.of(Direction.UP, Direction.DOWN)) {
+                for (HallRequest request : simulation.getHallPickups()) {
+                    if (request.getFloor() == simulation.getCurrentFloor()
+                            && request.getDirection() == candidate) {
+                        selected = request;
+                        break;
+                    }
+                }
+                if (selected != null) break;
+            }
+        } else {
+            for (HallRequest request : simulation.getHallPickups()) {
+                if (request.getFloor() == simulation.getCurrentFloor()
+                        && request.getDirection() == direction) {
+                    selected = request;
+                    break;
+                }
+            }
+        }
+
+        if (selected != null) {
+            simulation.removeHallPickup(selected.getFloor(), selected.getDirection());
+            simulation.setDirection(selected.getDirection());
+            simulation.setState(ElevatorState.DOOR_OPEN);
+        }
     }
 }

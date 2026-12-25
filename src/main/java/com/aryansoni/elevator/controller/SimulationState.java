@@ -1,6 +1,7 @@
 package com.aryansoni.elevator.controller;
 
 import com.aryansoni.elevator.model.Direction;
+import com.aryansoni.elevator.model.ElevatorState;
 import com.aryansoni.elevator.model.HallRequest;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ public final class SimulationState {
     private int currentFloor;
     private final int maxFloor;
     private Direction direction;
+    private ElevatorState state;
     private final List<Integer> carDestinations;
     private final List<HallRequest> hallPickups;
     private Integer activeDestination;
@@ -33,6 +35,7 @@ public final class SimulationState {
         this.currentFloor = snapshot.getCurrentFloor();
         this.maxFloor = maxFloor;
         this.direction = snapshot.getDirection();
+        this.state = snapshot.getState();
         this.carDestinations = new ArrayList<>(snapshot.getCarDestinations());
         this.hallPickups = new ArrayList<>(snapshot.getHallPickups());
         this.activeDestination = snapshot.getActiveDestination();
@@ -54,6 +57,14 @@ public final class SimulationState {
 
     public void setDirection(Direction direction) {
         this.direction = Objects.requireNonNull(direction, "direction cannot be null");
+    }
+
+    public ElevatorState getState() {
+        return state;
+    }
+
+    public void setState(ElevatorState state) {
+        this.state = Objects.requireNonNull(state, "state cannot be null");
     }
 
     public List<Integer> getCarDestinations() {
