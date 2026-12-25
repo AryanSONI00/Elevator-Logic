@@ -233,8 +233,10 @@ public class Elevator {
 
             carDestinations.remove(activeDestination);
             Direction servedDirection = activePickupDirection;
-            hallPickups.removeIf(request -> request.getFloor() == activeDestination
-                    && request.getDirection() == servedDirection);
+            if (servedDirection != null) {
+                hallPickups.removeIf(request -> request.getFloor() == activeDestination
+                        && request.getDirection() == servedDirection);
+            }
             if (servedDirection != null) direction = servedDirection;
             activeDestination = null;
             activePickupDirection = null;
@@ -248,11 +250,22 @@ public class Elevator {
             return;
         }
         HallRequest pickup = null;
-        for (HallRequest request : hallPickups) {
-            if (request.getFloor() == currentFloor
-                    && (direction == Direction.IDLE || request.getDirection() == direction)) {
-                pickup = request;
-                break;
+        if (direction != Direction.IDLE) {
+            for (HallRequest request : hallPickups) {
+                if (request.getFloor() == currentFloor && request.getDirection() == direction) {
+                    pickup = request;
+                    break;
+                }
+            }
+        } else {
+            for (Direction candidate : List.of(Direction.UP, Direction.DOWN)) {
+                for (HallRequest request : hallPickups) {
+                    if (request.getFloor() == currentFloor && request.getDirection() == candidate) {
+                        pickup = request;
+                        break;
+                    }
+                }
+                if (pickup != null) break;
             }
         }
         if (pickup != null) {
