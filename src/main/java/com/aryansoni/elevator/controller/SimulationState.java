@@ -12,18 +12,26 @@ import java.util.Objects;
 public final class SimulationState {
 
     private int currentFloor;
+    private final int maxFloor;
     private Direction direction;
     private final List<Integer> carDestinations;
     private final List<HallRequest> hallPickups;
     private Integer activeDestination;
     private Direction activePickupDirection;
 
-    public SimulationState(ElevatorSnapshot snapshot) {
+    public SimulationState(ElevatorSnapshot snapshot, int maxFloor) {
         if (snapshot == null) {
             throw new IllegalArgumentException("Elevator snapshot cannot be null");
         }
+        if (maxFloor < 2) {
+            throw new IllegalArgumentException("Maximum floor must be at least 2");
+        }
+        if (snapshot.getCurrentFloor() < 1 || snapshot.getCurrentFloor() > maxFloor) {
+            throw new IllegalArgumentException("Snapshot floor is outside the building");
+        }
 
         this.currentFloor = snapshot.getCurrentFloor();
+        this.maxFloor = maxFloor;
         this.direction = snapshot.getDirection();
         this.carDestinations = new ArrayList<>(snapshot.getCarDestinations());
         this.hallPickups = new ArrayList<>(snapshot.getHallPickups());
@@ -36,6 +44,7 @@ public final class SimulationState {
     }
 
     public void setCurrentFloor(int currentFloor) {
+        validateFloor(currentFloor, "Current floor");
         this.currentFloor = currentFloor;
     }
 
@@ -65,9 +74,7 @@ public final class SimulationState {
     }
 
     public void addCarDestination(int floor) {
-        if (floor < 1) {
-            throw new IllegalArgumentException("Destination floor must be at least 1");
-        }
+        validateFloor(floor, "Destination floor");
         if (!carDestinations.contains(floor)) {
             carDestinations.add(floor);
         }
@@ -75,6 +82,7 @@ public final class SimulationState {
 
     public void addHallPickup(HallRequest request) {
         Objects.requireNonNull(request, "request cannot be null");
+        validateFloor(request.getFloor(), "Hall pickup floor");
         boolean alreadyPresent = hallPickups.stream().anyMatch(existing ->
                 existing.getFloor() == request.getFloor()
                         && existing.getDirection() == request.getDirection());
@@ -88,8 +96,8 @@ public final class SimulationState {
     }
 
     public void setActiveDestination(Integer activeDestination) {
-        if (activeDestination != null && activeDestination < 1) {
-            throw new IllegalArgumentException("Active destination must be at least floor 1");
+        if (activeDestination != null) {
+            validateFloor(activeDestination, "Active destination");
         }
         this.activeDestination = activeDestination;
     }
@@ -99,6 +107,19 @@ public final class SimulationState {
     }
 
     public void setActivePickupDirection(Direction activePickupDirection) {
+        if (activePickupDirection == Direction.IDLE) {
+            throw new IllegalArgumentException("Active pickup direction must be UP, DOWN, or null");
+        }
         this.activePickupDirection = activePickupDirection;
+    }
+
+    public int getMaxFloor() {
+        return maxFloor;
+    }
+
+    private void validateFloor(int floor, String fieldName) {
+        if (floor < 1 || floor > maxFloor) {
+            throw new IllegalArgumentException(fieldName + " must be between 1 and " + maxFloor);
+        }
     }
 }
