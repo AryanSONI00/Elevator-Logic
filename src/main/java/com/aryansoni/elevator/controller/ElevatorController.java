@@ -74,4 +74,108 @@ public class ElevatorController {
         }
         return nearest;
     }
+
+    private void selectNextDestination(SimulationState simulation) {
+
+        if (simulation.getActiveDestination() != null) {
+            return;
+        }
+
+        if (getPendingStopFloors(simulation, null).isEmpty()) {
+            simulation.setDirection(Direction.IDLE);
+            return;
+        }
+
+        if (simulation.getDirection() == Direction.IDLE) {
+
+            Integer nearest = findNearestDestination(simulation);
+
+            if (nearest != null) {
+
+                Direction approachDirection = nearest > simulation.getCurrentFloor()
+                        ? Direction.UP
+                        : Direction.DOWN;
+
+                simulation.setDirection(approachDirection);
+                setActiveDestination(simulation, nearest, null);
+            }
+
+            return;
+        }
+
+        if (simulation.getDirection() == Direction.UP) {
+
+            Integer nextUp = findNextUp(simulation);
+
+            if (nextUp != null) {
+                setActiveDestination(simulation, nextUp, Direction.UP);
+
+            } else {
+                simulation.setDirection(Direction.DOWN);
+
+                Integer nextDown = findNextDown(simulation);
+
+                if (nextDown != null) {
+                    setActiveDestination(simulation, nextDown, Direction.DOWN);
+                }
+            }
+
+            return;
+        }
+
+        if (simulation.getDirection() == Direction.DOWN) {
+
+            Integer nextDown = findNextDown(simulation);
+
+            if (nextDown != null) {
+                setActiveDestination(simulation, nextDown, Direction.DOWN);
+
+            } else {
+                simulation.setDirection(Direction.UP);
+
+                Integer nextUp = findNextUp(simulation);
+
+                if (nextUp != null) {
+                    setActiveDestination(simulation, nextUp, Direction.UP);
+                }
+            }
+        }
+    }
+
+    private void setActiveDestination(
+            SimulationState simulation,
+            int floor,
+            Direction travelDirection) {
+
+        simulation.setActiveDestination(floor);
+        simulation.setActivePickupDirection(null);
+
+        if (travelDirection != null) {
+
+            for (HallRequest request : simulation.getHallPickups()) {
+
+                if (request.getFloor() == floor
+                        && request.getDirection() == travelDirection) {
+
+                    simulation.setActivePickupDirection(request.getDirection());
+                    return;
+                }
+            }
+
+            return;
+        }
+
+        for (Direction candidate : List.of(Direction.UP, Direction.DOWN)) {
+
+            for (HallRequest request : simulation.getHallPickups()) {
+
+                if (request.getFloor() == floor
+                        && request.getDirection() == candidate) {
+
+                    simulation.setActivePickupDirection(candidate);
+                    return;
+                }
+            }
+        }
+    }
 }
