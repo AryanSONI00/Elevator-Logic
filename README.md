@@ -1,73 +1,68 @@
 # Elevator Logic
 
-A Java console project for simulating elevator movement in a configurable building. It currently models individual elevators, building setup, and external hall requests. Dispatch and passenger interaction are planned next.
+A Java console project that models elevators, hall requests, route simulation, and request allocation. The project uses a small set of classes with clear responsibilities and no external build dependencies.
 
-## Project structure
+## Architecture
 
-- `src/main/java/com/aryansoni/elevator/app/` — console entry point
-- `src/main/java/com/aryansoni/elevator/building/` — building configuration
-- `src/main/java/com/aryansoni/elevator/controller/` — route snapshots, mutable route simulation, and hall-request allocation
-- `src/main/java/com/aryansoni/elevator/model/` — elevator, request, direction, and state classes
-- `docs/` — project objective and elevator logic reference documents
-- `run.ps1` — compiles the Java sources and launches the demo
-- `test.ps1` — compiles and runs the automated checks
+The application starts in `Main`. `Building` creates elevators. `ElevatorController` considers hall requests, simulates each elevator's route, and assigns a request to the elevator with the lowest additional movement cost. Each `Elevator` owns its car destinations, hall pickups, movement, and door lifecycle.
 
-## Classes
+```mermaid
+flowchart TD
+    Main[Main: console demo] --> Building[Building: creates elevators]
+    Building --> Elevators[Elevator instances]
+    Main --> Controller[ElevatorController]
+    Controller -->|reads current state| Snapshot[ElevatorSnapshot: immutable copy]
+    Snapshot --> SimState[SimulationState: mutable hypothetical copy]
+    Controller -->|simulates steps and scores routes| SimState
+    Controller -->|assigns selected request| Elevators
+    Elevators -->|owns and serves| Car[Car destinations]
+    Elevators -->|owns and serves| Hall[Hall pickups]
+    Hall --> Request[HallRequest: floor and requested direction]
+    Direction[Direction enum] --> Elevators
+    Direction --> Request
+    State[ElevatorState enum] --> Elevators
+    State --> SimState
+```
 
-- **`Elevator`** stores car destinations separately from hall pickups. It moves one floor per `move()` call and uses LOOK-style scheduling: it serves eligible stops ahead, then reverses when none remain. Hall pickup direction is tracked separately from the physical direction used to approach the floor. A current-floor pickup is served when the elevator is idle; a new pickup does not interrupt an active destination. Read-only accessors expose pending requests and the active destination and pickup direction.
-- **`Building`** validates the floor and elevator counts, creates the requested number of elevators, and starts them at floor 1.
-- **`HallRequest`** represents an external request from a floor in the `UP` or `DOWN` direction. The elevator and controller validate requests against their building's maximum floor.
-- **`ElevatorController`** simulates elevator routes to calculate movement cost, then assigns a hall request to the elevator with the lowest additional cost. It breaks equal-cost ties by elevator ID. It also advances hypothetical routes one simulation step at a time.
-- **`ElevatorSnapshot`** captures an elevator's current floor, travel direction, state, active stop, and pending requests. It returns read-only copies so controller code can inspect elevator state without changing the elevator.
-- **`SimulationState`** is a mutable copy of an `ElevatorSnapshot` for hypothetical route calculations. It owns separate request lists, so simulated stop removals do not change the snapshot or real elevator.
-- **`Direction`** and **`ElevatorState`** define movement directions and elevator states.
-- **`Main`** demonstrates one elevator starting on floor 1 and serving floors 3 and 5.
-- **`Status`** is an empty placeholder.
+See [the architecture and scheduling notes](docs/Architecture.md) for the class relationships and step-by-step algorithms.
 
-## Project terms
+## Scheduling and allocation
 
-- **Hall request:** A request made by someone waiting on a floor. It includes the floor and the direction they want to travel, such as “floor 3, UP.” The controller assigns these requests to elevators.
-- **Car destination:** A floor selected by a passenger who is already inside an elevator. It belongs to that elevator directly.
-- **Pickup direction:** The direction requested by a waiting passenger. The elevator may travel the other way first to reach that floor, then adopt the pickup direction after opening its doors.
-- **Travel direction:** The direction the elevator is physically moving right now: `UP`, `DOWN`, or `IDLE` when it is not travelling.
-- **Active destination:** The next floor the elevator is currently travelling toward. Other requested floors remain pending until served.
-- **Elevator state:** What the elevator is doing: `IDLE`, `MOVING`, or `DOOR_OPEN`.
-- **LOOK-style routing:** The elevator serves eligible stops ahead in its current direction. When none remain ahead, it reverses to serve stops in the other direction.
+Each elevator uses LOOK-style routing. It serves eligible stops ahead in its physical travel direction, then reverses when no eligible stops remain ahead. A hall pickup's requested direction is tracked separately from the direction used to approach its floor. After pickup, the elevator adopts the passenger's requested direction. A current-floor pickup is served when no destination is already active.
 
-## Controller allocation rule
-
-For each new hall request, the controller estimates how many floor movements each elevator needs to finish its existing requests, then estimates the movements after adding the new request:
+For a new hall request, the controller compares each elevator's current route cost with the cost after adding the request:
 
 ```text
 ΔC = C_after - C_before
 ```
 
-`C_before` is the total movement cost for the elevator's current requests. `C_after` is the cost with the new hall request included. The controller assigns the request to the elevator with the smallest additional cost (`ΔC`). If costs are equal, it chooses the elevator with the lower ID.
+It assigns the request to the elevator with the smallest `ΔC`. Equal costs are resolved by choosing the lower elevator ID. Route costs count floor-to-floor movements; the active destination remains in its pending collection and is counted only once.
 
-## Run the demo
+## Project layout
 
-With JDK 17 or later installed, run this in PowerShell from the project directory:
+- `src/main/java/com/aryansoni/elevator/app/` — console entry point
+- `src/main/java/com/aryansoni/elevator/building/` — building and elevator setup
+- `src/main/java/com/aryansoni/elevator/controller/` — allocation, snapshots, and route simulation
+- `src/main/java/com/aryansoni/elevator/model/` — elevator, requests, direction, and state
+- `src/test/java/` — persistent automated checks
+- `docs/` — architecture notes and original project references
+
+## Run
+
+Install JDK 17 or later. In PowerShell, run the demo or automated checks from the project directory:
 
 ```powershell
 .\run.ps1
-```
-
-Run the automated tests in PowerShell with:
-
-```powershell
 .\test.ps1
 ```
 
-## Implemented
+## Main classes
 
-- Configurable building floor and elevator counts, with elevators starting on floor 1.
-- Car destinations and hall pickups are stored separately, with validation and duplicate filtering.
-- Floor-by-floor movement, door behavior, same-floor pickup handling, direction-aware hall pickups, and LOOK-style reversal.
-- `test.ps1` runs ten persistent checks covering full request allocation and service, same-floor direction ordering, combined stops, route continuity, LOOK reversal, snapshot isolation, cost-based allocation, tie-breaking, duplicate prevention, and invalid request rejection.
+- `Elevator` owns its requests and performs real floor-by-floor movement.
+- `ElevatorController` calculates route costs and assigns hall requests.
+- `ElevatorSnapshot` is an immutable view of one elevator.
+- `SimulationState` is a mutable copy used only for hypothetical route simulation.
+- `Building` creates a configured set of elevators.
+- `HallRequest` represents a waiting passenger's floor and requested direction.
 
-## Remaining
-
-- Expand automated coverage for simulation-state boundaries and complete simulation-versus-elevator parity.
-- Expand the console simulation to accept passenger input and show both elevators and pending requests.
-- Add persistent automated tests under `src/test/java/`; current route and allocation checks were temporary harnesses.
-- Implement or remove the empty `Status` placeholder.
+The controller and allocation logic are implemented. The console demo is still a basic single-elevator example; interactive multi-elevator passenger input is future work.

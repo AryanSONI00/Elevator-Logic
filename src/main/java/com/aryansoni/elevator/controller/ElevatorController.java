@@ -28,7 +28,9 @@ public class ElevatorController {
         this.elevators = Collections.unmodifiableList(validElevators);
     }
 
-    /** Returns the floor movements required to finish this elevator's current route. */
+    /**
+     * Returns the floor movements required to finish this elevator's current route.
+     */
     public int calculateRouteCost(Elevator elevator) {
         if (elevator == null || !elevators.contains(elevator)) {
             throw new IllegalArgumentException("Elevator must belong to this controller");
@@ -60,7 +62,9 @@ public class ElevatorController {
         return movements;
     }
 
-    /** Assigns the request to the elevator with the smallest additional route cost. */
+    /**
+     * Assigns the request to the elevator with the smallest additional route cost.
+     */
     public Elevator allocateHallRequest(HallRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Hall request cannot be null");
@@ -82,7 +86,7 @@ public class ElevatorController {
             if (bestElevator == null
                     || additionalCost < smallestAdditionalCost
                     || (additionalCost == smallestAdditionalCost
-                    && elevator.getElevatorId() < bestElevator.getElevatorId())) {
+                            && elevator.getElevatorId() < bestElevator.getElevatorId())) {
                 bestElevator = elevator;
                 smallestAdditionalCost = additionalCost;
             }
@@ -272,7 +276,10 @@ public class ElevatorController {
         simulation.setState(ElevatorState.DOOR_OPEN);
     }
 
-    /** Advances a hypothetical elevator by one movement step, matching Elevator.move(). */
+    /**
+     * Advances a hypothetical elevator by one movement step, matching
+     * Elevator.move().
+     */
     public void simulateMove(SimulationState simulation) {
         if (simulation == null) {
             throw new IllegalArgumentException("Simulation state cannot be null");
@@ -348,7 +355,8 @@ public class ElevatorController {
                         break;
                     }
                 }
-                if (selected != null) break;
+                if (selected != null)
+                    break;
             }
         } else {
             for (HallRequest request : simulation.getHallPickups()) {
