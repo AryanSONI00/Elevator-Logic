@@ -31,6 +31,16 @@ A Java console project for simulating elevator movement in a configurable buildi
 - **Elevator state:** What the elevator is doing: `IDLE`, `MOVING`, or `DOOR_OPEN`.
 - **LOOK-style routing:** The elevator serves eligible stops ahead in its current direction. When none remain ahead, it reverses to serve stops in the other direction.
 
+## Controller allocation rule
+
+Controller work is now underway. For each new hall request, the controller will estimate how many floor movements each elevator needs to finish its existing requests, then estimate the movements after adding the new request:
+
+```text
+ΔC = C_after - C_before
+```
+
+`C_before` is the total movement cost for the elevator's current requests. `C_after` is the cost with the new hall request included. The controller assigns the request to the elevator with the smallest additional cost (`ΔC`). If costs are equal, it chooses the elevator with the lower ID.
+
 ## Run the demo
 
 With JDK 17 or later installed, run this in PowerShell from the project directory:
@@ -48,7 +58,7 @@ With JDK 17 or later installed, run this in PowerShell from the project director
 
 ## Remaining
 
-- Implement controller dispatch using elevator position, direction, and pending work.
+- Implement the controller's agreed additional-movement allocation rule and lower-ID tie-breaker.
 - Connect hall requests to elevators, handle busy elevators, and prevent duplicate assignment.
 - Expand the console simulation to accept passenger input and show both elevators and pending requests.
 - Move the focused route checks into a persistent automated test suite under `src/test/java/`.
