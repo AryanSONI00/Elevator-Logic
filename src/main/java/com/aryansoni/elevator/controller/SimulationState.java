@@ -4,7 +4,9 @@ import com.aryansoni.elevator.model.Direction;
 import com.aryansoni.elevator.model.HallRequest;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /** Mutable copy of elevator state used for hypothetical route calculations. */
 public final class SimulationState {
@@ -42,15 +44,32 @@ public final class SimulationState {
     }
 
     public void setDirection(Direction direction) {
-        this.direction = direction;
+        this.direction = Objects.requireNonNull(direction, "direction cannot be null");
     }
 
     public List<Integer> getCarDestinations() {
-        return carDestinations;
+        return Collections.unmodifiableList(carDestinations);
     }
 
     public List<HallRequest> getHallPickups() {
-        return hallPickups;
+        return Collections.unmodifiableList(hallPickups);
+    }
+
+    public boolean removeCarDestination(int floor) {
+        return carDestinations.remove(Integer.valueOf(floor));
+    }
+
+    public boolean removeHallPickup(int floor, Direction pickupDirection) {
+        return hallPickups.removeIf(request -> request.getFloor() == floor
+                && request.getDirection() == pickupDirection);
+    }
+
+    public void addCarDestination(int floor) {
+        carDestinations.add(floor);
+    }
+
+    public void addHallPickup(HallRequest request) {
+        hallPickups.add(Objects.requireNonNull(request, "request cannot be null"));
     }
 
     public Integer getActiveDestination() {
