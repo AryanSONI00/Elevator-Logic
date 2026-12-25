@@ -1,3 +1,5 @@
 *.class
 .github/modernize/
 target/
+out/
+out-test/

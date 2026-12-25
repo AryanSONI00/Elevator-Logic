@@ -10,6 +10,7 @@ A Java console project for simulating elevator movement in a configurable buildi
 - `src/main/java/com/aryansoni/elevator/model/` — elevator, request, direction, and state classes
 - `docs/` — project objective and elevator logic reference documents
 - `run.ps1` — compiles the Java sources and launches the demo
+- `test.ps1` — compiles and runs the automated checks
 
 ## Classes
 
@@ -51,17 +52,22 @@ With JDK 17 or later installed, run this in PowerShell from the project director
 .\run.ps1
 ```
 
+Run the automated tests in PowerShell with:
+
+```powershell
+.\test.ps1
+```
+
 ## Implemented
 
 - Configurable building floor and elevator counts, with elevators starting on floor 1.
 - Car destinations and hall pickups are stored separately, with validation and duplicate filtering.
 - Floor-by-floor movement, door behavior, same-floor pickup handling, direction-aware hall pickups, and LOOK-style reversal.
-- Seven focused route checks passed: approach and pickup direction, deterministic same-floor UP/DOWN handling, combined car and hall stops, skipping an opposite-direction pickup during an active route, reversal to a DOWN pickup, and not interrupting an active destination.
-- Six allocation checks passed: choosing the closer idle elevator, choosing the lower additional cost, lower-ID tie-breaking, avoiding duplicate assignments, rejecting out-of-range requests, and leaving other elevators unchanged.
+- `test.ps1` runs ten persistent checks covering full request allocation and service, same-floor direction ordering, combined stops, route continuity, LOOK reversal, snapshot isolation, cost-based allocation, tie-breaking, duplicate prevention, and invalid request rejection.
 
 ## Remaining
 
-- Add persistent automated tests for route simulation and controller allocation; the checks run so far were temporary harnesses.
+- Expand automated coverage for simulation-state boundaries and complete simulation-versus-elevator parity.
 - Expand the console simulation to accept passenger input and show both elevators and pending requests.
 - Add persistent automated tests under `src/test/java/`; current route and allocation checks were temporary harnesses.
 - Implement or remove the empty `Status` placeholder.
