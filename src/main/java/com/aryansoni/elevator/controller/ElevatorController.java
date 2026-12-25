@@ -178,4 +178,18 @@ public class ElevatorController {
             }
         }
     }
+
+    private void processArrival(SimulationState simulation) {
+        int arrivedFloor = simulation.getCurrentFloor();
+        simulation.removeCarDestination(arrivedFloor);
+
+        Direction pickupDirection = simulation.getActivePickupDirection();
+        if (pickupDirection != null) {
+            simulation.removeHallPickup(arrivedFloor, pickupDirection);
+            simulation.setDirection(pickupDirection);
+        }
+
+        simulation.setActiveDestination(null);
+        simulation.setActivePickupDirection(null);
+    }
 }
